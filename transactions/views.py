@@ -4,16 +4,23 @@ from django.http import JsonResponse
 import json
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
+ 
 
-
-#@csrf_exempt
-def transactions_data(request):
+@csrf_exempt
+def transactions_data(request, id= None):
     if request.method == 'GET':
-        data = []
-        obj_data = Transaction.objects.all()
-        for txn in obj_data:
-            data.append({'date': txn.date, 'txn_type': txn.txn_type, 'category': txn.category, 'amount': txn.amount})
-        return JsonResponse(data, safe=False)
+        if id is not None:
+            try:
+                txn = Transaction.objects.get(id= id)
+                return JsonResponse({'id': txn.id, 'date': txn.date, 'txn_type': txn.txn_type, 'category': txn.category, 'amount': txn.amount},safe=False)
+            except Transaction.DoesNotExist:
+                return JsonResponse({'error': 'Transaction does not exist'}, status = 404 )
+        else:
+            data = []
+            obj_data = Transaction.objects.all()
+            for txn in obj_data:
+                data.append({'id': txn.id,'date': txn.date, 'txn_type': txn.txn_type, 'category': txn.category, 'amount': txn.amount})
+            return JsonResponse(data, safe=False)
 
     elif request.method == 'POST':
         try:
@@ -38,3 +45,11 @@ def transactions_data(request):
                 return JsonResponse({'error': 'Invalid data provided'}, status = 400)
         else:
             return JsonResponse({'error': 'Missing fields'}, status = 400)
+
+    elif request.method == 'DELETE':
+        try:
+            txn = Transaction.objects.get(id= id)
+            txn.delete()
+            return JsonResponse({'message': 'transaction deleted'}, status = 200)
+        except Transaction.DoesNotExist:
+            return JsonResponse({'error': 'Transaction does not exist'}, status = 404)
