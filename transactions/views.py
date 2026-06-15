@@ -3,6 +3,7 @@ from .models import Transaction
 from django.http import JsonResponse
 import json
 from django.utils import timezone
+from django.utils.dateparse import parse_datetime   
 from django.views.decorators.csrf import csrf_exempt
  
 
@@ -53,3 +54,42 @@ def transactions_data(request, id= None):
             return JsonResponse({'message': 'transaction deleted'}, status = 200)
         except Transaction.DoesNotExist:
             return JsonResponse({'error': 'Transaction does not exist'}, status = 404)
+
+    elif request.method == 'PATCH':
+        try:
+            txn = Transaction.objects.get(id= id)
+            new_patch = json.loads(request.body)
+        except Transaction.DoesNotExist:
+                return JsonResponse({'error': 'Transaction does not exist'}, status = 404 )
+        except json.JSONDecodeError:
+            return JsonResponse({'error': 'Invalid Json'}, status = 400)
+        if new_patch is None:
+            return JsonResponse({'error': 'No fields provided'}, status=400)
+        
+        modelfields = ("date", "txn_type", "category", "amount")
+        updated_fields = []
+        for key, value in new_patch.items():
+            if key == 'id':
+                continue
+            if key not in modelfields or value is None:
+                return JsonResponse({'error': 'Invalid data provided'}, status = 400)
+            else:
+                if key == "txn_type" and value in ('income','expense'):
+                    setattr(txn, key, value)
+                    updated_fields.append(key)
+                elif key == "category" and isinstance(value, str) and len(value) <= 100:
+                    setattr(txn, key, value)
+                    updated_fields.append(key)
+                elif key == "amount" and isinstance(value, int) and value >= 0:
+                    setattr(txn, key, value)
+                    updated_fields.append(key)
+                elif key == "date":
+                    parsed_date = parse_datetime(str(value))
+                    if parsed_date is None:
+                        return JsonResponse({'error': 'Invalid date format. Use ISO 8601 format.'}, status=400)
+                    setattr(txn, key, parsed_date)
+                    updated_fields.append(key)
+                else:
+                    return JsonResponse({'error': 'Invalid data provided'}, status = 400)
+        txn.save(update_fields= updated_fields)
+        return JsonResponse({'message': 'transaction modified successfully'}, status = 200)
