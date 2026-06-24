@@ -14,3 +14,12 @@ def is_valid_txn_amount(txn_amount):
         return True
     else:
         return False
+    
+def transaction_to_dict(txn):
+    return{
+        'id': txn.id,
+        'date': txn.date,
+        'txn_type': txn.txn_type,
+        'category': txn.category,
+        'amount': txn.amount
+        }

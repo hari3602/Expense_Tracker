@@ -1,21 +1,18 @@
 from .models import Transaction
 from django.utils.dateparse import parse_datetime 
 from django.utils import timezone
-from .utils import is_valid_txn_type, is_valid_txn_category, is_valid_txn_amount
+from .utils import is_valid_txn_type, is_valid_txn_category, is_valid_txn_amount, transaction_to_dict
 
 def get_transaction_by_id(txn_id):
     try:
         txn = Transaction.objects.get(id= txn_id)
-        return txn, 200
+        return transaction_to_dict(txn), 200
     except Transaction.DoesNotExist:
         return {'error': 'Transaction does not exist'}, 404
 
 def get_all_transactions():
-    data = []
     txn_data = Transaction.objects.all()
-    for txn in txn_data:
-        data.append({'id': txn.id,'date': txn.date, 'txn_type': txn.txn_type, 'category': txn.category, 'amount': txn.amount})
-    return data
+    return [transaction_to_dict(txn) for txn in txn_data]
 
 def create_transaction(new_txn):
     txn_date = new_txn.get('date') or timezone.now()

@@ -14,9 +14,9 @@ def transactions_data(request, id= None):
         if id is not None:
             try:
                 txn, status_code = services.get_transaction_by_id(id)
-                return JsonResponse({'id': txn.id, 'date': txn.date, 'txn_type': txn.txn_type, 'category': txn.category, 'amount': txn.amount},safe=False)
+                return JsonResponse(txn,safe=False, status = status_code)
             except Transaction.DoesNotExist:
-                return JsonResponse({'error': 'Transaction does not exist'}, status = 404 )
+                return JsonResponse({'error': 'Transaction does not exist'}, status = status_code )
         else:
             data = services.get_all_transactions()
             return JsonResponse(data, safe=False)
