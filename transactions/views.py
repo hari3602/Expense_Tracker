@@ -5,6 +5,7 @@ import json
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime   
 from django.views.decorators.csrf import csrf_exempt
+from .serializers import Transactions_serializer
  
 
 @csrf_exempt
@@ -13,15 +14,14 @@ def transactions_data(request, id= None):
         if id is not None:
             try:
                 txn = Transaction.objects.get(id= id)
-                return JsonResponse({'id': txn.id, 'date': txn.date, 'txn_type': txn.txn_type, 'category': txn.category, 'amount': txn.amount},safe=False)
+                serilaized_txn = Transactions_serializer(txn)
+                return JsonResponse(serilaized_txn.data)
             except Transaction.DoesNotExist:
                 return JsonResponse({'error': 'Transaction does not exist'}, status = 404 )
         else:
-            data = []
-            obj_data = Transaction.objects.all()
-            for txn in obj_data:
-                data.append({'id': txn.id,'date': txn.date, 'txn_type': txn.txn_type, 'category': txn.category, 'amount': txn.amount})
-            return JsonResponse(data, safe=False)
+            txn = Transaction.objects.all()
+            serilaized_txn = Transactions_serializer(txn, many=True)
+            return JsonResponse(serilaized_txn.data, safe=False)
 
     elif request.method == 'POST':
         try:
