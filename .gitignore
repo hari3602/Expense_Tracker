@@ -1,4 +1,52 @@
-transactions.json
-__pycache__/
-db.sqlite3
+# Virtualenv
 venv/
+.venv/
+env/
+ENV/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Django / local DB
+db.sqlite3
+*.sqlite3
+transactions.json
+
+# Env / secrets
+.env
+.env.*
+
+# Tests / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Editors / IDEs
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Packaging / build
+build/
+dist/
+*.egg-info/
+.eggs/
+parts/
+sdist/
+
+# Misc
+*.swp
+*.lock
+
